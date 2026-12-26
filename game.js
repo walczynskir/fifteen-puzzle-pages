@@ -1,9 +1,9 @@
-import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.29.0-110a0cbdd4ea';
-import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.29.0-110a0cbdd4ea';
-import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.29.0-110a0cbdd4ea';
-import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.29.0-110a0cbdd4ea';
-import { mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.29.0-110a0cbdd4ea';
-import { mountGameClock, formatGameTime } from './vendor/games-chest-ui/game-clock.js?v=1.29.0-110a0cbdd4ea';
+import { bindGamePageFullscreen, bindGamePageOrientation, mountGamePage } from './vendor/games-chest-ui/game-page.js?v=1.30.0-1edfd965221d';
+import { mountGameHeader } from './vendor/games-chest-ui/game-header.js?v=1.30.0-1edfd965221d';
+import { bindSettingsInfo, mountSettingsDialog } from './vendor/games-chest-ui/shared-settings.js?v=1.30.0-1edfd965221d';
+import { renderUndoButtons, undoRedoText } from './vendor/games-chest-ui/shared-undo-redo.js?v=1.30.0-1edfd965221d';
+import { mountHistoryOrder, mountHistoryPanel } from './vendor/games-chest-ui/history-panel.js?v=1.30.0-1edfd965221d';
+import { mountGameClock, formatGameTime } from './vendor/games-chest-ui/game-clock.js?v=1.30.0-1edfd965221d';
 import { copy, languages } from './strings.js';
 import { migrateSave } from './migration.js';
 import { boards, variants, solved } from './engine.js';
@@ -267,17 +267,16 @@ for (const [action, button] of Object.entries(buttons)) {
   });
 }
 
-const order = byId('log-order');
-order.addEventListener('change', () => {
-  renderMoves();
-  byId('moves').querySelector('[data-gc-history-scroll]').scrollTop = 0;
+const order = mountHistoryOrder(byId('log-sort'), {
+  list: byId('log'),
+  onChange: renderMoves
 });
 
 let logKey;
 function renderMoves() {
   const log = byId('log');
   byId('empty-log').hidden = game.cursor > 0;
-  byId('log-sort').hidden = game.cursor < 2;
+  order.update(game.cursor, preferences.language);
   const key = [game.id, order.value, preferences.language].join('/');
   // Only the last row changes on a normal move or undo.
   if (key !== logKey) log.replaceChildren();
